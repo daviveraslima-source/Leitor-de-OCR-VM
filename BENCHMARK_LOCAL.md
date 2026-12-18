@@ -25,3 +25,13 @@ Os arquivos predictions.jsonl e summary.json registram leituras, erros, tempo e 
 O ensaio avalia snapshots fornecidos, sem medir a detecção de etiquetas ao longo do vídeo, omissões, FPS ou estabilidade entre quadros. O tempo de CPU registrado é apenas do processo Python e exclui subprocessos do Tesseract. A memória não é medida. A comparação REF + COR é textual e estrita após normalização de espaços e caixa. Cores escritas por extenso e códigos exigem uma tabela oficial de equivalência para comparação semântica. Uma leitura incorreta não vira aprovação automática neste ensaio.
 
 Para avaliar generalização, reserve vídeos e etiquetas físicas não usados no ajuste. Registros sem erro marcado têm evidência mais fraca que gabaritos individuais. Quadros da mesma etiqueta e possíveis repetições devem permanecer no mesmo grupo. Não use o teste para ajustar o leitor e depois divulgar a mesma métrica como independente.
+
+## Consolidação dos vídeos
+
+Exporte a aba Consolidado da planilha privada como CSV UTF-8. Prepare um CSV id,image associando cada item ao quadro correto, por exemplo v1-01. Os caminhos relativos são resolvidos a partir do CSV do mapa. O mapa deve incluir todos os IDs, inclusive pendentes. Mantenha os arquivos fora do Git.
+
+    python prepare_consolidado.py --consolidado consolidado.csv --mapa privado/mapa.csv --out privado/preparado
+    python benchmark_local.py --images privado/preparado/imagens.csv --truth privado/preparado/gabarito.csv --out privado/resultado
+    python -m unittest test_benchmark_local.py
+
+Revise as evidências por campo antes de usar os resultados. O preparador trata a correção do nome do item v2-08 como explícita e os demais campos desse item como aceitos por exceção. Outros registros podem exigir ajustes no gabarito gerado. O CSV original e as imagens devem permanecer privados. Os testes unitários cobrem as métricas e não substituem um ensaio com imagens.
