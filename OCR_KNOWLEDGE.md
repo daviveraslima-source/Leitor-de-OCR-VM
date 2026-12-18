@@ -1,14 +1,11 @@
 # Bases privadas do OCR
 
-O leitor consulta opcionalmente dois CSVs UTF-8 no diretório `GREENISH_KNOWLEDGE_DIR` ou, por padrão, em `ROOT/knowledge`.
+Configure `GREENISH_KNOWLEDGE_DIR` para uma pasta privada com `cores_greenish.csv` e `produtos_ocr.sqlite3`. Na ausência da variável, o leitor procura `ROOT/knowledge`.
 
-- `cores_greenish.csv`: colunas codigo,nome,grupo,pagina,tipo. Códigos são texto. Preservar exceções e zeros à esquerda.
-- `produtos_greenish_linx.csv`: colunas referencia,nome,linha,grupo,subgrupo.
+O banco SQLite usa índices por referência e nome normalizados. A consulta do leitor filtra a marca GREENISH e abre o banco em modo somente leitura. Se o banco estiver ausente, o leitor aceita `produtos_ocr.csv` ou o CSV anterior `produtos_greenish_linx.csv`.
 
-Os arquivos são mantidos no Drive privado da Greenish, na pasta OCR - Bases CSV de cores e produtos - 2026-12-18. Baixe-os por um canal autenticado e configure o diretório no ambiente de execução. Não faça commit de dados comerciais ou credenciais.
+O objeto `conhecimento` separa nomes e descrições do catálogo dos valores lidos. A busca de nome de cor em texto exige linha iniciada por COR. Referências novas continuam possíveis. Correspondência de catálogo exige evidência visual para aprovação.
 
-O objeto `conhecimento` retornado pela leitura contém descrições de cor e nomes de produto encontrados por correspondência exata. A busca de nome de cor em texto exige linha iniciada por COR. As sugestões são separadas da REF e COR lidas. Uma referência nova permanece possível. O nome de produto do catálogo não equivale a nome lido visualmente.
+Os dados comerciais permanecem no Drive privado. Não faça commit dos CSVs ou do banco. `gerar_base_ocr.py` converte a planilha offline com openpyxl; o leitor usa sqlite3 da biblioteca padrão.
 
-O CSV referencias_vm.csv é material de apoio. Não deve ser usado como lista obrigatória. Algumas propostas de nome exigem revisão da marca.
-
-Execute `python -m unittest -v test_greenish_knowledge.py` com as bases privadas em `ocr_knowledge/` para testar o catálogo real. Para produção, valide a disponibilidade das bases e execute um benchmark com imagens inéditas antes de promover a versão.
+Execute `python -m unittest -v test_greenish_knowledge.py`. Após trocar as bases, reinicie o leitor para limpar os caches. Valide o OCR com imagens inéditas antes de promover a versão.
