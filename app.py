@@ -86,7 +86,7 @@ def candidates(text, refs, colors):
         status="SEM_LEITURA"
     if pattern and pattern["status"]=="GRUPO_AJUSTADO_REVISAR":
         status="CORRECAO_SUBGRUPO_REVISAR"
-    return {
+    result = {
         "REF":ref,"COR":cor,"status":status,
         "prefixo":pattern["family"] if pattern else None,
         "subgrupo":pattern["group"] if pattern else None,
@@ -95,6 +95,14 @@ def candidates(text, refs, colors):
         "raw_ref_candidates":rawrefs[:12],
         "raw_color_candidates":rawcolors[:12],
     }
+    try:
+        from greenish_knowledge import enriquecer
+        directory = os.getenv("GREENISH_KNOWLEDGE_DIR", str(ROOT / "knowledge"))
+        result["conhecimento"] = enriquecer(ref, cor, directory, text)
+    except Exception as exc:
+        result["conhecimento"] = {"base_disponivel": False, "erro": type(exc).__name__}
+    return result
+
 
 def run_job(zip_path):
     try:
