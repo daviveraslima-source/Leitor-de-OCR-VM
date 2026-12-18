@@ -44,7 +44,10 @@ def main():
         w = csv.DictWriter(f, fieldnames=["id", "image"], extrasaction="ignore")
         w.writeheader()
         for key in sorted(ids):
-            w.writerow(image_map[key])
+            image = Path(a.mapa).resolve().parent / image_map[key]["image"]
+            if not image.is_file():
+                raise FileNotFoundError(f"Imagem não encontrada: {key}: {image}")
+            w.writerow({"id": key, "image": str(image.resolve())})
 
 
 if __name__ == "__main__":
