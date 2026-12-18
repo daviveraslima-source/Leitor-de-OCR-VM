@@ -66,16 +66,17 @@ def evaluate(truth, predictions):
         confusions = Counter()
         for key, gold in truth.items():
             evidence = gold.get("evidencia", "pendente").strip().lower()
-            if evidence != "explicita" and not (
-                scope == "explicit_and_exception" and evidence == "sem_erro_marcado"
-            ):
-                continue
+            def accepted(field):
+                level = gold.get("evidencia_" + field, evidence).strip().lower()
+                return level == "explicita" or (
+                    scope == "explicit_and_exception" and level == "sem_erro_marcado"
+                )
             pred = predictions.get(key, {})
             eligible = {}
             for field in FIELDS:
                 # usable_<field>=0 permits partial corrections to stay unscored.
                 expected = norm(gold.get(field))
-                if not expected or gold.get("usable_" + field, "1").strip() == "0":
+                if not accepted(field) or not expected or gold.get("usable_" + field, "1").strip() == "0":
                     continue
                 observed = norm(pred.get(field))
                 eligible[field] = (expected, observed)
