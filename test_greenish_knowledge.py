@@ -1,10 +1,25 @@
 import tempfile
+import sqlite3
 import unittest
 from pathlib import Path
 from greenish_knowledge import enriquecer
 
 
 class KnowledgeTests(unittest.TestCase):
+    def test_sqlite_indexed_lookup(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            (p / "cores_greenish.csv").write_text("codigo,nome\n2000,PRETO\n", encoding="utf-8")
+            with sqlite3.connect(p / "produtos_ocr.sqlite3") as db:
+                db.execute("CREATE TABLE produtos (referencia_busca TEXT, marca_busca TEXT, nome TEXT)")
+                db.executemany("INSERT INTO produtos VALUES (?,?,?)", [
+                    ("CAM123", "GREENISH", "CAMISETA TESTE"),
+                    ("CAM123", "OUTRA", "OUTRO PRODUTO")])
+                db.execute("CREATE INDEX idx_ref ON produtos(referencia_busca,marca_busca)")
+            result = enriquecer("cam123", "2000", d)
+            self.assertEqual(result["nomes_produto_catalogo"], ["CAMISETA TESTE"])
+            self.assertTrue(result["base_disponivel"])
+
     def test_lookup_and_ambiguity(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d)
